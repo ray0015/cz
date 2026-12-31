@@ -26,7 +26,7 @@ jobs:
         Start-Process .\tailscale.exe -ArgumentList "/quiet" -Wait
 
         $ts = "C:\Program Files\Tailscale\tailscale.exe"
-        & $ts up --authkey="TU_TAILSCALE_AUTH_KEY_AQUI" --accept-routes
+        & $ts up --authkey="${{ secrets.TAILSCALE_AUTH_KEY }}" --accept-routes
 
         Start-Sleep 5
         $ip = (& $ts ip -4).Trim()
