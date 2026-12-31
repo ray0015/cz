@@ -15,7 +15,7 @@ jobs:
         Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
         Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 
-        $password = ConvertTo-SecureString "${{ secrets.RDP_PASSWORD }}" -AsPlainText -Force
+        $password = ConvertTo-SecureString "RayRdp2026!@#" -AsPlainText -Force
         Set-LocalUser -Name "runneradmin" -Password $password
         Enable-LocalUser -Name "runneradmin"
 
@@ -26,13 +26,14 @@ jobs:
         Start-Process .\tailscale.exe -ArgumentList "/quiet" -Wait
 
         $ts = "C:\Program Files\Tailscale\tailscale.exe"
-        & $ts up --authkey="${{ secrets.TAILSCALE_AUTH_KEY }}" --accept-routes
+        & $ts up --authkey="TU_TAILSCALE_AUTH_KEY_AQUI" --accept-routes
 
         Start-Sleep 5
         $ip = (& $ts ip -4).Trim()
 
         "RDP IP: $ip" | Out-File $env:GITHUB_STEP_SUMMARY -Append
         "Username: runneradmin" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+        "Password: RayRdp2026!@#" | Out-File $env:GITHUB_STEP_SUMMARY -Append
 
     - name: 🧠 Connect to Colab Tesla T4
       shell: pwsh
@@ -40,10 +41,6 @@ jobs:
         GPU_URL: "https://playhouse-seizing-reprocess.ngrok-free.dev"
         GPU_KEY: "dDoIhfHwSiGKEZNs_x2E7hXvP46IyEbwG3YyRwHaYIU"
       run: |
-        if (-not $env:GPU_URL -or -not $env:GPU_KEY) {
-          throw "Faltan RAY_GPU_URL o RAY_GPU_API_KEY."
-        }
-
         $headers = @{
           "x-api-key" = $env:GPU_KEY
           "ngrok-skip-browser-warning" = "true"
